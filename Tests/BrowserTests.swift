@@ -17,7 +17,8 @@ final class BrowserTests: XCTestCase {
         return browser
     }
 
-    private func wait(_ browser: Browser, until script: String, timeout: TimeInterval = 15) async throws {
+    /// Großzügige Frist: Der Simulator auf GitHub braucht zum Laden teils über 15 Sekunden.
+    private func wait(_ browser: Browser, until script: String, timeout: TimeInterval = 90) async throws {
         let end = Date().addingTimeInterval(timeout)
         while Date() < end {
             if let done = try? await browser.webView.evaluateJavaScript("Boolean(\(script))") as? Bool, done { return }
