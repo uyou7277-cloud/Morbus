@@ -83,15 +83,23 @@ final class BrowserTests: XCTestCase {
         let profile = browsers[1].1
         try XCTSkipIf(profile.webView.url?.path != "/@tiktok", "TikTok ist von hier nicht erreichbar")
 
-        // Feed-Schnittstelle gesperrt, alles andere nicht.
-        let fetch = "try { await fetch(path); return true } catch { return false }"
-        func reaches(_ path: String) async throws -> Bool? {
-            try await profile.webView.callAsyncJavaScript(fetch, arguments: ["path": path], contentWorld: .page) as? Bool
+        // Feed-Schnittstelle gesperrt, alles andere nicht. TikTok ersetzt `fetch` auf der Seite durch eine
+        // eigene Fassung, die Fehler verschluckt. Die getrennte Skriptwelt hat noch das Original.
+        let fetch = "try { const r = await fetch(path); return r.status + ' ' + (await r.text()).slice(0, 200) } "
+            + "catch (e) { return 'BLOCKED ' + e }"
+        func request(_ path: String, in world: WKContentWorld) async throws -> String {
+            let result = try await profile.webView.callAsyncJavaScript(
+                fetch, arguments: ["path": path], contentWorld: world) as? String ?? "-"
+            print("LIVE fetch \(path) \(world == .page ? "page" : "client"): \(result)")
+            return result
         }
-        let robots = try await reaches("/robots.txt")
-        let feed = try await reaches("/api/recommend/item_list/?count=1")
-        XCTAssertEqual(robots, true)
-        XCTAssertEqual(feed, false)
+        let feedPath = "/api/recommend/item_list/?count=1"
+        let robots = try await request("/robots.txt", in: .defaultClient)
+        let feed = try await request(feedPath, in: .defaultClient)
+        let feedOnPage = try await request(feedPath, in: .page)
+        XCTAssertFalse(robots.hasPrefix("BLOCKED"), robots)
+        XCTAssertTrue(feed.hasPrefix("BLOCKED"), feed)
+        XCTAssertFalse(feedOnPage.contains("itemList"), feedOnPage)
 
         // Seitenwechsel ohne echte Navigation, so wie TikTok es beim Antippen macht.
         _ = try await profile.webView.evaluateJavaScript("history.pushState({}, '', '/foryou'); 0")
