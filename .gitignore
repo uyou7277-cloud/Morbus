@@ -1,0 +1,5 @@
+.DS_Store
+*.xcodeproj
+Morbus/Info.plist
+build/
+*.ipa

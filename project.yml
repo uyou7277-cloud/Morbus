@@ -1,0 +1,49 @@
+name: Morbus
+options:
+  bundleIdPrefix: com.morbus
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Morbus:
+    type: application
+    platform: iOS
+    sources: [Morbus]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.morbus.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Morbus/Info.plist
+      properties:
+        CFBundleDisplayName: Morbus
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Light
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: Damit du in Chats ein Foto oder Video aufnehmen und senden kannst.
+        NSMicrophoneUsageDescription: Damit Videos, die du in Chats aufnimmst, Ton haben.
+  MorbusTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Morbus
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Morbus:
+    build:
+      targets:
+        Morbus: all
+        MorbusTests: [test]
+    test:
+      targets: [MorbusTests]

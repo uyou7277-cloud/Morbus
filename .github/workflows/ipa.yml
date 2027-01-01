@@ -1,0 +1,55 @@
+name: IPA
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - run: brew install xcodegen && xcodegen
+      - name: App bauen (ohne Signatur)
+        run: |
+          xcodebuild build -project Morbus.xcodeproj -scheme Morbus -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+      - name: IPA packen
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/Build/Products/Release-iphoneos/Morbus.app build/ipa/Payload/
+          cd build/ipa && zip -qry Morbus.ipa Payload && unzip -l Morbus.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Morbus-ipa
+          path: build/ipa/Morbus.ipa
+          if-no-files-found: error
+
+  test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - run: brew install xcodegen && xcodegen
+      - name: Tests im Simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild test -project Morbus.xcodeproj -scheme Morbus -destination "id=$device" \
+            -derivedDataPath build -resultBundlePath build/result.xcresult CODE_SIGNING_ALLOWED=NO
+      - name: Bildschirmfotos sichern
+        if: always()
+        run: xcrun xcresulttool export attachments --path build/result.xcresult --output-path build/shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-screenshots
+          path: build/shots
