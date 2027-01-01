@@ -9,7 +9,11 @@ final class BrowserTests: XCTestCase {
         browser.webView.frame = CGRect(x: 0, y: 0, width: 393, height: 700)
         let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
         scene?.windows.first?.addSubview(browser.webView)
-        addTeardownBlock { @MainActor in browser.webView.removeFromSuperview() }
+        addTeardownBlock { @MainActor in
+            browser.webView.stopLoading()
+            browser.webView.loadHTMLString("", baseURL: nil)
+            browser.webView.removeFromSuperview()
+        }
         return browser
     }
 
@@ -19,7 +23,14 @@ final class BrowserTests: XCTestCase {
             if let done = try? await browser.webView.evaluateJavaScript("Boolean(\(script))") as? Bool, done { return }
             try await Task.sleep(nanoseconds: 200_000_000)
         }
-        XCTFail("Nicht erfüllt: \(script)")
+        let state = try? await browser.webView.evaluateJavaScript("""
+            JSON.stringify({ url: location.href, ready: document.readyState, innerWidth,
+              clientWidth: document.documentElement.clientWidth, scale: visualViewport.scale,
+              classes: document.documentElement.className, loaded: window.__morbusLoaded,
+              sizes: [...document.querySelectorAll('[data-e2e]')].slice(0, 30).map((el) =>
+                el.dataset.e2e + ':' + Math.round(el.getBoundingClientRect().width)) })
+            """)
+        XCTFail("Nicht erfüllt: \(script)\nZustand: \(state ?? "-")")
     }
 
     /// Nachbau der Verschachtelung auf der echten Seite: Die Chatliste steckt in der Seitenleiste.
@@ -35,6 +46,11 @@ final class BrowserTests: XCTestCase {
     """
 
     func testMessagesSwitchBetweenListAndChat() async throws {
+        // Mehrere Durchläufe, weil die Reihenfolge von Laden und Anpassen schwankt.
+        for _ in 1...5 { try await checkMessagesSwitch() }
+    }
+
+    private func checkMessagesSwitch() async throws {
         let browser = makeBrowser(.messages)
         var user: String?
         browser.onUser = { user = $0 }
@@ -43,6 +59,7 @@ final class BrowserTests: XCTestCase {
         let width = "document.querySelector('[data-e2e=%@]').getBoundingClientRect().width"
         let list = String(format: width, "dm-new-conversation-list")
         let chat = String(format: width, "dm-new-chatbox")
+        try await wait(browser, until: "innerWidth === 393 && visualViewport.scale === 1")
         try await wait(browser, until: "\(list) === innerWidth && \(chat) === 0")
         try await wait(browser, until: "getComputedStyle(document.querySelector('[data-e2e=nav-foryou]')).visibility === 'hidden'")
         _ = try await browser.webView.evaluateJavaScript("document.querySelector('[data-e2e=dm-new-conversation-item]').click(); 0")
@@ -56,6 +73,35 @@ final class BrowserTests: XCTestCase {
         let rules = try await WKContentRuleListStore.default().compileContentRuleList(
             forIdentifier: "test", encodedContentRuleList: FeedBlocker.rules)
         XCTAssertNotNil(rules)
+    }
+
+    /// Das Profil muss fertig laden, nicht nur in der Ladeansicht stehen.
+    func testLiveProfileFinishesLoading() async throws {
+        let browser = makeBrowser(.search)
+        browser.webView.configuration.userContentController.addUserScript(WKUserScript(
+            source: "window.__errors = []; addEventListener('error', (e) => __errors.push(e.message || e.target?.src), true);"
+                + "addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason)));",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        browser.open(Route.profile("tiktok"))
+        let start = Date()
+        var ready = false
+        while !ready, Date().timeIntervalSince(start) < 60 {
+            try await Task.sleep(nanoseconds: 1_000_000_000)
+            ready = (try? await browser.webView.evaluateJavaScript(
+                "!!document.querySelector('[data-e2e=follow-button]')") as? Bool) ?? false
+        }
+        let info = try? await browser.webView.evaluateJavaScript(
+            "JSON.stringify({ platform: navigator.platform, errors: __errors.slice(0, 15), text: document.body.innerText.slice(0, 200) })")
+        print("LIVE ready=\(ready) after \(Int(Date().timeIntervalSince(start)))s \(info ?? "-")")
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        if let image = try? await browser.webView.takeSnapshot(configuration: nil) {
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "profile-ready"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        try XCTSkipIf(browser.webView.url?.path != "/@tiktok", "TikTok ist von hier nicht erreichbar")
+        XCTAssertTrue(ready)
     }
 
     /// Läuft gegen das echte TikTok und legt Bildschirmfotos im Testergebnis ab.

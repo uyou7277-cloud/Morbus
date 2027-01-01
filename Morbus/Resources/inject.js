@@ -15,6 +15,9 @@
   const SIDE_NAV = '#app > div > div:not([id^="main-content"]):has([data-e2e^="nav-"], [data-e2e^="side-nav-"])';
   const VIDEO_PAGE = '#main-content-video_detail';
 
+  // Breite Desktop-Elemente lassen iOS sonst die ganze Seite herauszoomen, und dabei bleibt es dann.
+  const VIEWPORT = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1';
+
   const css = `
     html, body { overflow-x: hidden !important; }
     input, textarea, [contenteditable="true"] { font-size: 16px !important; }
@@ -157,6 +160,8 @@
       style.textContent = css;
       (document.head ?? document.documentElement).append(style);
     }
+    const viewport = document.querySelector('meta[name="viewport"]');
+    if (viewport && viewport.content !== VIEWPORT) viewport.content = VIEWPORT;
     button('mb-back', '‹ Chats', () => setClass('mb-chat', false));
     button('mb-comments', 'Kommentare', () => setClass('mb-comments', !has('mb-comments')));
 
