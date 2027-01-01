@@ -17,17 +17,17 @@ struct RootView: View {
     @StateObject private var profile = Browser(tab: .profile)
 
     var body: some View {
-        TabView(selection: $selection) {
-            BrowserScreen(browser: messages, title: "Nachrichten")
+        TabView(selection: tabSelection) {
+            BrowserScreen(browser: messages)
                 .tabItem { Label("Nachrichten", systemImage: "paperplane.fill") }
                 .tag(Tab.messages)
-            OwnPageScreen(browser: activity, title: "Aktivität", username: $username)
+            OwnPageScreen(browser: activity, username: $username)
                 .tabItem { Label("Aktivität", systemImage: "bell.fill") }
                 .tag(Tab.activity)
             SearchScreen(browser: search)
                 .tabItem { Label("Suche", systemImage: "magnifyingglass") }
                 .tag(Tab.search)
-            OwnPageScreen(browser: profile, title: "Profil", username: $username)
+            OwnPageScreen(browser: profile, username: $username)
                 .tabItem { Label("Profil", systemImage: "person.fill") }
                 .tag(Tab.profile)
         }
@@ -42,13 +42,26 @@ struct RootView: View {
         .onChange(of: selection) { _ in
             [messages, activity, search, profile].forEach { $0.pause() }
         }
+        // TikTok entscheidet selbst über hell oder dunkel. Status- und Tab-Leiste passen sich an.
+        .preferredColorScheme(messages.page.dark.map { $0 ? .dark : .light })
+    }
+
+    /// Erneutes Antippen des aktiven Tabs führt zu dessen Anfang zurück.
+    private var tabSelection: Binding<Tab> {
+        Binding {
+            selection
+        } set: { new in
+            if new == selection {
+                [Tab.messages: messages, .activity: activity, .search: search, .profile: profile][new]?.goHome()
+            }
+            selection = new
+        }
     }
 }
 
 /// Aktivität und Profil hängen am eigenen Nutzernamen. Den meldet die Seite nach dem Anmelden.
 struct OwnPageScreen: View {
     let browser: Browser
-    let title: String
     @Binding var username: String
     @State private var input = ""
 
@@ -68,7 +81,7 @@ struct OwnPageScreen: View {
             .multilineTextAlignment(.center)
             .padding(32)
         } else {
-            BrowserScreen(browser: browser, title: title)
+            BrowserScreen(browser: browser)
                 .onAppear { openOwnPage() }
                 .onChange(of: username) { _ in openOwnPage() }
         }
@@ -101,7 +114,7 @@ struct SearchScreen: View {
             .padding(.bottom, 4)
 
             if hasSearched {
-                BrowserScreen(browser: browser, title: "Suche")
+                BrowserScreen(browser: browser)
             } else {
                 Spacer()
                 Text("Mit @ am Anfang öffnet sich das Profil direkt.")
@@ -121,52 +134,57 @@ struct SearchScreen: View {
 
 struct BrowserScreen: View {
     @ObservedObject var browser: Browser
-    let title: String
     var onClose: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                Text(title).font(.headline)
-                HStack {
-                    if let onClose {
-                        Button(action: onClose) { Image(systemName: "xmark") }
-                            .accessibilityLabel("Schließen")
-                            .padding(.trailing, 12)
-                    }
-                    if browser.canGoBack {
-                        Button { browser.webView.goBack() } label: { Image(systemName: "chevron.left") }
-                            .accessibilityLabel("Zurück")
-                    }
-                    Spacer()
-                    if browser.isLoading {
-                        ProgressView()
-                    } else {
-                        Button { browser.reload() } label: { Image(systemName: "arrow.clockwise") }
-                            .accessibilityLabel("Neu laden")
-                    }
+        ZStack {
+            WebView(webView: browser.webView)
+            if let message = browser.errorMessage {
+                VStack(spacing: 16) {
+                    Text(message).multilineTextAlignment(.center)
+                    Button("Erneut versuchen") { browser.reload() }.buttonStyle(.borderedProminent)
                 }
-            }
-            .padding(.horizontal, 16)
-            .frame(height: 44)
-            Divider()
-            ZStack {
-                WebView(webView: browser.webView)
-                if let message = browser.errorMessage {
-                    VStack(spacing: 16) {
-                        Text(message).multilineTextAlignment(.center)
-                        Button("Erneut versuchen") { browser.reload() }.buttonStyle(.borderedProminent)
-                    }
-                    .padding(32)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(.systemBackground))
-                }
+                .padding(32)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(.systemBackground))
+            } else if !browser.hasContent {
+                ProgressView()
             }
         }
+        .overlay(alignment: .topLeading) {
+            if !browser.page.covered {
+                HStack(spacing: 8) {
+                    if let onClose { FloatingButton(icon: "xmark", label: "Schließen", action: onClose) }
+                    if browser.canGoBack {
+                        FloatingButton(icon: "chevron.left", label: "Zurück") { browser.webView.goBack() }
+                    }
+                }
+                .padding(.leading, 12)
+                .padding(.top, 8)
+            }
+        }
+        .background(Color(.systemBackground))
+        .toolbar(browser.page.chat ? .hidden : .visible, for: .tabBar)
         // Geteilte Links und die Anmeldung über Google/Apple/Facebook öffnen eigene Fenster.
         .fullScreenCover(item: $browser.popup) { popup in
             PopupScreen(browser: popup) { browser.popup = nil }
         }
+    }
+}
+
+struct FloatingButton: View {
+    let icon: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .semibold))
+                .frame(width: 40, height: 40)
+                .background(.regularMaterial, in: Circle())
+        }
+        .accessibilityLabel(label)
     }
 }
 
@@ -175,7 +193,7 @@ struct PopupScreen: View {
     let close: () -> Void
 
     var body: some View {
-        BrowserScreen(browser: browser, title: "", onClose: close)
+        BrowserScreen(browser: browser, onClose: close)
             .onChange(of: browser.isClosed) { if $0 { close() } }
             .onDisappear { browser.pause() }
     }

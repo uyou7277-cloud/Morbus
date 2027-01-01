@@ -18,6 +18,13 @@ Für dich, Entdecken, Gefolgt, Freunde, LIVE, Shop, Hashtag- und Sound-Seiten si
 3. Die IPA ist nicht signiert. Zum Installieren brauchst du ein Werkzeug wie AltStore, SideStore oder
    Sideloadly. Mit einer kostenlosen Apple-ID muss die App alle 7 Tage erneuert werden.
 
+## Bedienung
+
+- Zurück: vom linken Rand wischen oder den Pfeil oben links antippen
+- Neu laden: Seite nach unten ziehen oder den aktiven Tab nochmal antippen
+- Chat stummschalten, anheften oder löschen: lange auf den Chat drücken
+- Antworten oder reagieren: Nachricht antippen
+
 ## Grenzen
 
 - Keine Push-Mitteilungen. Neue Nachrichten siehst du erst, wenn du die App öffnest.
@@ -29,4 +36,5 @@ Für dich, Entdecken, Gefolgt, Freunde, LIVE, Shop, Hashtag- und Sound-Seiten si
 - `Morbus/RouteGuard.swift`: Positivliste der erlaubten Seiten und Sperre der Feed-Schnittstellen
 - `Morbus/Browser.swift`: Webview, das diese Regeln durchsetzt
 - `Morbus/Resources/inject.js`: passt TikToks Desktop-Seite an den iPhone-Bildschirm an
+- `Morbus/Resources/chat.css`: eigenes Design für Chatliste und Chat
 - `project.yml`: daraus erzeugt [XcodeGen](https://github.com/yonaskolb/XcodeGen) das Xcode-Projekt

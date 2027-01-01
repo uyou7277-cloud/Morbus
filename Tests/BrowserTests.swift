@@ -35,16 +35,103 @@ final class BrowserTests: XCTestCase {
     }
 
     /// Nachbau der Verschachtelung auf der echten Seite: Die Chatliste steckt in der Seitenleiste.
-    private let messagesPage = """
-    <html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="app"><div>
-      <div><div style="position:fixed;left:0;top:0;width:72px;height:100%">
-        <a data-e2e="nav-foryou" href="/foryou">Für dich</a><a data-e2e="nav-profile" href="/@anna">Profil</a>
-        <div style="position:fixed;left:72px;width:320px"><div data-e2e="dm-new-conversation-list">
-          <div data-e2e="dm-new-conversation-item" style="height:60px">Ben</div></div></div>
-      </div></div>
-      <div id="main-content-messages"><div data-e2e="dm-new-chatbox" style="width:728px">Hallo</div></div>
-    </div></div></body></html>
-    """
+    private let messagesPage: String = {
+        func item(_ name: String, _ text: String, _ time: String, unread: Bool) -> String {
+            """
+            <div data-e2e="dm-new-conversation-item" style="position:relative;display:flex;align-items:center;width:304px;height:72px">
+              <div style="display:flex;align-items:center"><div data-e2e="dm-new-conversation-avatar">
+                <span style="display:block;border-radius:50%;background:#58a"></span></div>
+                <div><p data-e2e="dm-new-conversation-nickname" style="margin:0"><span>\(name)</span></p>
+                  <p class="row" style="margin:0"></p></div></div>
+              <div>\(unread ? "<div data-e2e='dm-new-conversation-unread'>1</div>" : "")
+                <div role="button"><button data-e2e="conversation-more-action">…</button></div></div></div>
+            <script>{ const row = document.currentScript.previousElementSibling.querySelector('.row');
+                for (const [tag, text] of [['p', '\(text)'], ['div', ''], ['span', '\(time)']]) {
+                  const el = document.createElement(tag); el.textContent = text; row.append(el); } }</script>
+            """
+        }
+        func message(_ text: String, mine: Bool) -> String {
+            """
+            <div data-index="\(text)"><div data-e2e="dm-new-chat-item" style="display:flex;flex-direction:column">
+              <div style="display:flex;flex-direction:column">
+              <div data-area="Actions" style="display:flex;width:100%;flex-direction:\(mine ? "row-reverse" : "row")">
+                <a><span data-e2e="chat-avatar" style="display:block;border-radius:50%;background:#58a"></span></a>
+                <div><div data-e2e="dm-new-message-text" style="width:fit-content;max-width:var(--msg-max-width);margin-left:8px">\(text)</div></div>
+              </div></div></div></div>
+            """
+        }
+        return """
+        <html data-theme="dark"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+        <body style="margin:0;background:#000"><div id="app"><div>
+          <div><div style="position:fixed;left:0;top:0;width:72px;height:100%">
+            <a data-e2e="nav-foryou" href="/foryou">Für dich</a><a data-e2e="nav-profile" href="/@anna">Profil</a>
+            <div style="position:fixed;left:72px;width:320px">
+              <div data-e2e="dm-new-conversation-header"><h2 style="margin:0">Nachrichten</h2></div>
+              <div data-e2e="dm-new-conversation-list">
+              \(item("Ben", "Kommst du Samstag?", "20:41", unread: true))\(item("Mira", "Danke dir", "19:05", unread: false))
+            </div></div>
+          </div></div>
+          <div id="main-content-messages"><div data-e2e="dm-new-chatbox" style="display:flex;flex-direction:column;width:728px">
+            <div style="display:flex"><div style="display:flex;align-items:center;gap:12px">
+              <span data-e2e="top-chat-avatar" style="display:block;border-radius:50%;background:#58a"></span>
+              <div><p data-e2e="dm-new-chat-nickname" style="margin:0">Ben</p><p style="margin:0">@ben</p></div></div></div>
+            <div data-e2e="dm-new-message-list" style="flex:1">
+              \(message("Hey!", mine: false))\(message("Kommst du Samstag?", mine: false))\(message("Klar, bin dabei", mine: true))
+            </div>
+            <div data-e2e="dm-new-chat-bottom"><div style="display:flex"><div data-e2e="message-input-area" style="flex:1;padding:9px 14px">
+              <div data-e2e="dm-new-input-editor">Nachricht senden …</div></div></div></div>
+          </div></div>
+        </div></div></body></html>
+        """
+    }()
+
+    private func attach(_ image: UIImage, _ name: String) {
+        let attachment = XCTAttachment(image: image)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    /// Die ganze App: Im offenen Chat verschwindet die Tab-Leiste und der Chat bekommt den Platz.
+    func testChatHidesTabBar() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = try XCTUnwrap(scene.windows.first)
+        func find<T: UIView>(_ type: T.Type, in view: UIView) -> T? {
+            view as? T ?? view.subviews.lazy.compactMap { find(type, in: $0) }.first
+        }
+        func screenshot(_ name: String) {
+            let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            attach(image, name)
+        }
+        let webView = try XCTUnwrap(find(WKWebView.self, in: window))
+        webView.stopLoading()
+        webView.loadHTMLString(messagesPage, baseURL: Route.messages)
+
+        func waitForHeight(_ condition: (CGFloat) -> Bool) async throws {
+            for _ in 0..<300 where !condition(webView.bounds.height) {
+                try await Task.sleep(nanoseconds: 200_000_000)
+            }
+            XCTAssertTrue(condition(webView.bounds.height), "Höhe \(webView.bounds.height)")
+        }
+        for _ in 0..<300 {
+            let ready = try? await webView.evaluateJavaScript("document.documentElement.classList.contains('mb-dm')") as? Bool
+            if ready == true { break }
+            try await Task.sleep(nanoseconds: 200_000_000)
+        }
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        screenshot("app-liste")
+        let listHeight = webView.bounds.height
+
+        _ = try await webView.evaluateJavaScript("document.querySelector('[data-e2e=dm-new-conversation-item]').click(); 0")
+        try await waitForHeight { $0 > listHeight + 20 }
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        screenshot("app-chat")
+
+        _ = try await webView.evaluateJavaScript("document.getElementById('mb-back').click(); 0")
+        try await waitForHeight { $0 == listHeight }
+    }
 
     func testMessagesSwitchBetweenListAndChat() async throws {
         // Mehrere Durchläufe, weil die Reihenfolge von Laden und Anpassen schwankt.
@@ -96,10 +183,7 @@ final class BrowserTests: XCTestCase {
         print("LIVE ready=\(ready) after \(Int(Date().timeIntervalSince(start)))s \(info ?? "-")")
         try await Task.sleep(nanoseconds: 2_000_000_000)
         if let image = try? await browser.webView.takeSnapshot(configuration: nil) {
-            let attachment = XCTAttachment(image: image)
-            attachment.name = "profile-ready"
-            attachment.lifetime = .keepAlways
-            add(attachment)
+            attach(image, "profile-ready")
         }
         try XCTSkipIf(browser.webView.url?.path != "/@tiktok", "TikTok ist von hier nicht erreichbar")
         XCTAssertTrue(ready)
@@ -120,10 +204,7 @@ final class BrowserTests: XCTestCase {
         try await Task.sleep(nanoseconds: 20_000_000_000)
         for (name, browser) in browsers {
             guard let image = try? await browser.webView.takeSnapshot(configuration: nil) else { continue }
-            let attachment = XCTAttachment(image: image)
-            attachment.name = name
-            attachment.lifetime = .keepAlways
-            add(attachment)
+            attach(image, name)
             print("LIVE \(name): \(browser.webView.url?.absoluteString ?? "-") \(browser.errorMessage ?? "")")
         }
 

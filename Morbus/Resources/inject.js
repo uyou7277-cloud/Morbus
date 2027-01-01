@@ -1,5 +1,5 @@
 // Passt TikToks Desktop-Webseite an den iPhone-Bildschirm an und blendet alle Feeds aus.
-// `window.__morbusTab` wird von Browser.swift vor diesem Skript gesetzt.
+// `window.__morbusTab` und `window.__morbusChatCSS` (chat.css) setzt Browser.swift vor diesem Skript.
 //
 // TikToks CSS-Klassen ändern sich bei jedem Update, die data-e2e-Namen kaum.
 // Deshalb hängt hier alles an data-e2e und an der Verschachtelung.
@@ -56,16 +56,12 @@
     [data-mb-wide] { width: 100% !important; max-width: none !important; }
 
     /* Nachrichten: entweder Chatliste oder Chat */
-    html.mb-dm ${CHAT} { position: fixed !important; inset: 44px 0 0 0 !important; width: 100% !important;
+    html.mb-dm ${CHAT} { position: fixed !important; inset: 0 !important; width: 100% !important;
       max-width: none !important; height: auto !important; margin: 0 !important; border-radius: 0 !important;
-      box-shadow: none !important; z-index: 2 !important;
-      --msg-max-width: 250px !important; --msg-row-padding-start: 12px !important; }
+      box-shadow: none !important; z-index: 2 !important; }
     html.mb-dm:not(.mb-chat) ${CHAT} { display: none !important; }
     html.mb-dm.mb-chat [data-mb-panel] { display: none !important; }
-    #mb-back, #mb-comments { display: none; font: 600 17px -apple-system, sans-serif; cursor: pointer; }
-    html.mb-dm.mb-chat #mb-back { display: flex; position: fixed; top: 0; left: 0; right: 0; height: 44px;
-      z-index: 3; align-items: center; background: var(--ui-page-flat-1, #fff); border: 0; border-bottom: 1px solid #8884;
-      padding: 0 16px; color: #fe2c55; }
+    #mb-comments { display: none; font: 600 15px -apple-system, sans-serif; cursor: pointer; }
 
     /* Aktivität: der Rest der Seite ist nur Träger für das Panel */
     html.mb-activity [id^="main-content"] { visibility: hidden !important; }
@@ -80,8 +76,8 @@
     html:not(.mb-comments) [data-mb-side] { display: none !important; }
     html.mb-player #mb-comments { display: block; position: fixed; top: 20px; left: 50%;
       transform: translateX(-50%); z-index: 3001; height: 40px; padding: 0 16px; border: 0;
-      border-radius: 20px; background: #0009; color: #fff; font-size: 15px; }
-  `;
+      border-radius: 20px; background: #0009; color: #fff; }
+  ` + (window.__morbusChatCSS ?? '');
 
   const has = (name) => document.documentElement.classList.contains(name);
   const setClass = (name, on) => {
@@ -134,7 +130,22 @@
     return false;
   }
 
-  function reportUser() {
+  // Eigene Nachrichten laufen von rechts nach links. Nur daran sind sie zu erkennen.
+  function markMessages() {
+    const items = [...document.querySelectorAll(e2e('dm-new-chat-item'))];
+    const isMine = (item) => item.hasAttribute('data-mb-me');
+    for (const item of items) {
+      const row = item.querySelector('[data-area="Actions"]');
+      if (row) item.toggleAttribute('data-mb-me', getComputedStyle(row).flexDirection === 'row-reverse');
+    }
+    items.forEach((item, index) => {
+      const next = items[index + 1];
+      const startsBlock = next?.previousElementSibling?.matches(e2e('dm-new-time-separator'));
+      item.toggleAttribute('data-mb-last', !next || startsBlock || isMine(next) !== isMine(item));
+    });
+  }
+
+  function findUser() {
     let name = null;
     try {
       const data = JSON.parse(document.getElementById('__UNIVERSAL_DATA_FOR_REHYDRATION__').textContent);
@@ -144,9 +155,23 @@
       const href = document.querySelector(e2e('nav-profile'))?.closest('a')?.getAttribute('href') ?? '';
       name = href.match(/^\/@([^/?]+)/)?.[1];
     }
-    if (!name || name === window.__morbusUser) return;
-    window.__morbusUser = name;
-    window.webkit?.messageHandlers?.morbus?.postMessage(name);
+    if (name) window.__morbusUser = name;
+  }
+
+  // Die App blendet danach Tab-Leiste und Zurück-Knopf ein oder aus.
+  let lastState = '';
+  function reportState() {
+    const state = {
+      user: window.__morbusUser ?? '',
+      chat: has('mb-dm') && has('mb-chat') && !has('mb-player'),
+      // Hier bringt die Seite eigene Knöpfe oben links mit.
+      covered: has('mb-player') || has('mb-panel') || !!document.getElementById('stories-player'),
+      dark: (document.documentElement.dataset.theme ?? document.documentElement.dataset.tuxColorScheme) === 'dark',
+    };
+    const text = JSON.stringify(state);
+    if (text === lastState) return;
+    lastState = text;
+    window.webkit?.messageHandlers?.morbus?.postMessage(state);
   }
 
   let path = null;
@@ -162,7 +187,13 @@
     }
     const viewport = document.querySelector('meta[name="viewport"]');
     if (viewport && viewport.content !== VIEWPORT) viewport.content = VIEWPORT;
-    button('mb-back', '‹ Chats', () => setClass('mb-chat', false));
+    button('mb-back', '', () => setClass('mb-chat', false));
+    const back = document.getElementById('mb-back');
+    if (!back.firstChild) {
+      back.ariaLabel = 'Zurück zu den Chats';
+      back.innerHTML = '<svg width="13" height="22" viewBox="0 0 13 22" fill="none" stroke="currentColor" '
+        + 'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2 11l9 9"/></svg>';
+    }
     button('mb-comments', 'Kommentare', () => setClass('mb-comments', !has('mb-comments')));
 
     const onMessages = location.pathname.startsWith('/messages');
@@ -186,7 +217,7 @@
     if (showsMessages && list) markPanel(list);
 
     // Träger der Aktivität-Liste ist das eigene Profil. Angetippte Profile und Videos sind normal.
-    reportUser();
+    findUser();
     const onActivity = isActivityTab && path === `/@${window.__morbusUser}`;
     setClass('mb-activity', onActivity);
     if (onActivity) {
@@ -203,11 +234,53 @@
       }
     }
     setClass('mb-panel', has('mb-dm') || onActivity);
+    if (has('mb-dm')) markMessages();
+    reportState();
   }
+
+  // Langes Drücken auf einen Chat öffnet das Menü (Stumm, Anheften, Löschen ...).
+  let press = null;
+  let swallowClick = false;
+  const cancelPress = () => { clearTimeout(press); press = null; };
+  document.addEventListener('touchstart', (event) => {
+    swallowClick = false;
+    const menu = event.target.closest?.(ITEM)?.querySelector(e2e('conversation-more-action'));
+    if (!menu) return;
+    press = setTimeout(() => {
+      swallowClick = true;
+      menu.click();
+    }, 500);
+  }, { capture: true, passive: true });
+  for (const type of ['touchmove', 'touchend', 'touchcancel']) {
+    document.addEventListener(type, cancelPress, { capture: true, passive: true });
+  }
+
+  // Vom linken Rand wischen schließt den Chat.
+  let swipe = null;
+  document.addEventListener('touchstart', ({ touches: [touch] }) => {
+    swipe = has('mb-chat') && !has('mb-player') && touch.clientX < 30 ? touch : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', ({ touches: [touch] }) => {
+    if (!swipe) return;
+    const dx = touch.clientX - swipe.clientX;
+    if (dx > 70 && dx > 2 * Math.abs(touch.clientY - swipe.clientY)) {
+      swipe = null;
+      setClass('mb-chat', false);
+      reportState();
+    }
+  }, { passive: true });
 
   document.addEventListener('click', (event) => {
     const hit = (selector) => event.target.closest?.(selector);
-    if (hit(ITEM) && !hit(e2e('conversation-more-action'))) setClass('mb-chat', true);
+    if (!hit(ITEM) || hit(e2e('conversation-more-action'))) return;
+    if (swallowClick) {
+      swallowClick = false;
+      event.stopPropagation();
+      event.preventDefault();
+      return;
+    }
+    setClass('mb-chat', true);
+    reportState();
   }, true);
 
   let scheduled = false;

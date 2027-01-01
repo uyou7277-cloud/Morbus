@@ -1,0 +1,138 @@
+/* Eigenes Aussehen für Chatliste und Chat. Gilt nur, solange inject.js `mb-dm` setzt.
+   TikToks Klassen wechseln bei jedem Update, deshalb hängt alles an data-e2e und der Verschachtelung. */
+
+html.mb-dm {
+  --mb-bg: #fff; --mb-surface: #f0f0f3; --mb-raised: #fff; --mb-text: #000; --mb-muted: #75757c;
+  --mb-line: #0000001a; --mb-accent: #e62650; --mb-shadow: 0 4px 20px #0003;
+}
+html.mb-dm:is([data-theme="dark"], [data-tux-color-scheme="dark"]) {
+  --mb-bg: #000; --mb-surface: #212124; --mb-raised: #2e2e33; --mb-text: #fff; --mb-muted: #98989f;
+  --mb-line: #ffffff1f; --mb-shadow: 0 4px 20px #000a;
+}
+html.mb-dm :is([data-mb-panel], [data-e2e="dm-new-chatbox"]),
+html.mb-dm :is([data-mb-panel], [data-e2e="dm-new-chatbox"]) :is(p, span, div, a, h2, h3, button) {
+  font-family: -apple-system, system-ui, sans-serif !important; letter-spacing: normal !important;
+}
+html.mb-dm * { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- Chatliste ---------- */
+html.mb-dm [data-mb-panel] { background: var(--mb-bg) !important; }
+html.mb-dm [data-e2e="dm-new-conversation-header"] { padding: 12px 16px 4px !important; height: auto !important; }
+html.mb-dm [data-mb-panel] h2 { font-size: 32px !important; line-height: 40px !important;
+  font-weight: 700 !important; color: var(--mb-text) !important; }
+
+html.mb-dm [data-e2e="dm-new-conversation-item"] { width: 100% !important; height: 72px !important;
+  margin: 0 !important; padding: 0 16px !important; gap: 12px !important; border-radius: 0 !important;
+  background: transparent !important; outline: none !important; -webkit-touch-callout: none;
+  -webkit-user-select: none; user-select: none; }
+html.mb-dm [data-e2e="dm-new-conversation-item"]::before { display: none !important; }
+html.mb-dm [data-e2e="dm-new-conversation-item"]::after { content: ""; position: absolute; right: 0; bottom: 0;
+  left: 80px; border-bottom: .5px solid var(--mb-line); }
+html.mb-dm [data-e2e="dm-new-conversation-item"]:active { background: var(--mb-surface) !important; }
+
+html.mb-dm [data-e2e="dm-new-conversation-avatar"],
+html.mb-dm [data-e2e="dm-new-conversation-avatar"] > span { width: 52px !important; height: 52px !important;
+  flex: none !important; }
+/* Zweiter Zähler auf dem Bild, der rechte reicht */
+html.mb-dm [data-e2e="dm-new-conversation-avatar"] > div { display: none !important; }
+
+html.mb-dm [data-e2e="dm-new-conversation-item"] > div:first-child { flex: 1 1 auto !important;
+  width: auto !important; max-width: none !important; gap: 12px; }
+html.mb-dm [data-e2e="dm-new-conversation-avatar"] + div { flex: 1 1 auto !important; min-width: 0 !important;
+  max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; gap: 2px; }
+html.mb-dm p[data-e2e="dm-new-conversation-nickname"] { max-width: none !important; padding-right: 64px !important;
+  font-size: 17px !important; line-height: 22px !important; }
+html.mb-dm [data-e2e="dm-new-conversation-nickname"] * { font-size: inherit !important; font-weight: 600 !important;
+  color: var(--mb-text) !important; }
+html.mb-dm p[data-e2e="dm-new-conversation-nickname"] + p { display: block !important; width: auto !important;
+  max-width: none !important; margin: 0 !important; padding-right: 32px !important; box-sizing: border-box; }
+html.mb-dm p[data-e2e="dm-new-conversation-nickname"] + p > p { max-width: none !important; margin: 0 !important; font-size: 15px !important;
+  line-height: 20px !important; color: var(--mb-muted) !important; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+html.mb-dm [data-e2e="dm-new-conversation-item"]:has([data-e2e="dm-new-conversation-unread"])
+  p[data-e2e="dm-new-conversation-nickname"] + p > p { color: var(--mb-text) !important; }
+/* Trennpunkt weg, Uhrzeit nach oben rechts */
+html.mb-dm p[data-e2e="dm-new-conversation-nickname"] + p > div { display: none !important; }
+html.mb-dm p[data-e2e="dm-new-conversation-nickname"] + p > span { position: absolute; top: 14px; right: 16px; margin: 0 !important; padding: 0 !important;
+  font-size: 14px !important; line-height: 20px !important; color: var(--mb-muted) !important; }
+html.mb-dm p[data-e2e="dm-new-conversation-nickname"] + p > span::before { display: none !important; }
+
+html.mb-dm [data-e2e="dm-new-conversation-item"] > div:last-child:not(:first-child) { position: absolute; right: 16px;
+  bottom: 14px; width: auto !important; z-index: 1; }
+html.mb-dm [data-e2e="dm-new-conversation-unread"] { display: block !important; min-width: 20px !important;
+  height: 20px !important; padding: 0 6px !important; box-sizing: border-box; border-radius: 10px !important;
+  background: var(--mb-accent) !important; color: #fff !important; font-size: 13px !important;
+  line-height: 20px !important; font-weight: 600; }
+/* Das Menü öffnet sich durch langes Drücken, der Knopf dient nur noch als Anker. */
+html.mb-dm [data-e2e="dm-new-conversation-item"] > div:last-child > [role="button"] { display: block !important;
+  position: absolute; right: 0; bottom: 0; opacity: 0 !important; pointer-events: none !important; }
+html.mb-dm [data-e2e="conversation-more-action"] { display: flex !important; }
+
+/* ---------- Chat: Kopf ---------- */
+@keyframes mb-push { from { transform: translateX(100%); } }
+html.mb-dm [data-e2e="dm-new-chatbox"] { background: var(--mb-bg) !important;
+  animation: mb-push .32s cubic-bezier(.2, .8, .2, 1); }
+html.mb-dm [data-e2e="dm-new-chatbox"] > div:first-child:has([data-e2e="top-chat-avatar"]) {
+  height: 56px !important; flex: none; align-items: center; padding: 0 12px 0 48px !important;
+  border-bottom: .5px solid var(--mb-line) !important; box-shadow: none !important; }
+html.mb-dm [data-e2e="top-chat-avatar"] { width: 36px !important; height: 36px !important; }
+html.mb-dm p[data-e2e="dm-new-chat-nickname"] { max-width: 60vw !important; font-size: 17px !important;
+  line-height: 20px !important; font-weight: 600 !important; color: var(--mb-text) !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mb-dm p[data-e2e="dm-new-chat-nickname"] + p { margin: 0 !important; font-size: 13px !important;
+  line-height: 16px !important; color: var(--mb-muted) !important; }
+#mb-back { display: none; }
+html.mb-dm.mb-chat #mb-back { display: flex; position: fixed; top: 0; left: 0; width: 48px; height: 56px; z-index: 3;
+  align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--mb-accent);
+  animation: mb-push .32s cubic-bezier(.2, .8, .2, 1); }
+
+/* ---------- Chat: Nachrichten ---------- */
+html.mb-dm [data-e2e="dm-new-message-list"] { --msg-max-width: 76vw !important; }
+html.mb-dm [data-e2e="dm-new-time-separator"] { margin: 0 !important; padding: 16px 0 8px !important;
+  background: none !important; text-align: center; }
+html.mb-dm [data-e2e="dm-new-time-separator"] * { font-size: 12px !important; line-height: 16px !important;
+  font-weight: 500; color: var(--mb-muted) !important; }
+
+html.mb-dm [data-e2e="dm-new-chat-item"] > div { margin: 1px 0 !important; gap: 2px !important; }
+html.mb-dm [data-e2e="dm-new-chat-item"][data-mb-last] > div { margin-bottom: 8px !important; }
+html.mb-dm [data-e2e="dm-new-chat-item"] [data-area="Actions"] { position: relative; align-items: flex-end;
+  padding: 0 12px !important; outline: none !important; box-sizing: border-box; }
+html.mb-dm [data-e2e="dm-new-chat-item"] [data-e2e="chat-avatar"] { width: 28px !important; height: 28px !important; }
+html.mb-dm [data-mb-me] [data-area="Actions"] > a { display: none !important; }
+html.mb-dm [data-e2e="dm-new-chat-item"]:not([data-mb-last]) [data-area="Actions"] > a { visibility: hidden; }
+
+html.mb-dm [data-e2e="dm-new-message-text"] { padding: 8px 14px !important; margin-right: 0 !important;
+  border: 0 !important; border-radius: 20px !important; background: var(--mb-surface) !important; }
+html.mb-dm [data-e2e="dm-new-message-text"], html.mb-dm [data-e2e="dm-new-message-text"] * {
+  font-size: 17px !important; line-height: 22px !important; color: var(--mb-text) !important; }
+html.mb-dm [data-mb-last]:not([data-mb-me]) [data-e2e="dm-new-message-text"] { border-bottom-left-radius: 6px !important; }
+html.mb-dm [data-mb-me] [data-e2e="dm-new-message-text"] { background: var(--mb-accent) !important; }
+html.mb-dm [data-mb-me] [data-e2e="dm-new-message-text"], html.mb-dm [data-mb-me] [data-e2e="dm-new-message-text"] * {
+  color: #fff !important; }
+html.mb-dm [data-mb-me][data-mb-last] [data-e2e="dm-new-message-text"] { border-bottom-right-radius: 6px !important; }
+html.mb-dm [data-e2e="dm-new-shared-video"], html.mb-dm [data-e2e="dm-new-shared-live"] { border: 0 !important;
+  border-radius: 18px !important; overflow: hidden; }
+
+/* Antworten, Reagieren, Mehr: schwebt beim Antippen über der Nachricht statt sie zu verschieben */
+html.mb-dm [data-area="Actions"] > div:has([data-e2e="dm-new-more-btn"]) { position: absolute !important;
+  bottom: calc(100% + 4px); left: 48px; z-index: 5; padding: 8px 14px !important; gap: 18px !important;
+  border-radius: 20px; background: var(--mb-raised); box-shadow: var(--mb-shadow); color: var(--mb-text) !important; }
+html.mb-dm [data-mb-me] [data-area="Actions"] > div:has([data-e2e="dm-new-more-btn"]) { left: auto; right: 12px; }
+
+/* ---------- Chat: Eingabe ---------- */
+html.mb-dm [data-e2e="dm-new-chat-bottom"] { padding: 8px 12px !important; background: var(--mb-bg) !important;
+  border-top: .5px solid var(--mb-line) !important; box-shadow: none !important; }
+html.mb-dm [data-e2e="dm-new-chat-bottom"] > div:has(> [data-e2e="message-input-area"]) { padding: 0 !important;
+  margin: 0 !important; gap: 8px; align-items: flex-end; }
+html.mb-dm [data-e2e="message-input-area"] { margin: 0 !important; min-height: 40px; border: 0 !important;
+  border-radius: 20px !important; background: var(--mb-surface) !important; box-sizing: border-box; }
+html.mb-dm [data-e2e="dm-new-input-editor"] { color: var(--mb-text) !important; }
+html.mb-dm [data-e2e="dm-new-input-editor"] * { font-size: 17px !important; line-height: 22px !important; }
+html.mb-dm .public-DraftEditorPlaceholder-root * { color: var(--mb-muted) !important; }
+html.mb-dm [data-e2e="dm-new-send-btn"] { flex: none; width: 40px !important; height: 40px !important;
+  margin: 0 !important; padding: 9px !important; box-sizing: border-box; border-radius: 50%;
+  background: var(--mb-accent); color: #fff !important; }
+html.mb-dm [data-e2e="dm-new-send-btn"] path { fill: #fff !important; }
+@media (prefers-reduced-motion: reduce) {
+  html.mb-dm [data-e2e="dm-new-chatbox"], html.mb-dm.mb-chat #mb-back { animation: none; }
+}

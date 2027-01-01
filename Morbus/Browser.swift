@@ -5,6 +5,16 @@ enum Tab: String, CaseIterable {
     case messages, activity, search, profile
 }
 
+/// Was inject.js über die gerade sichtbare Seite meldet.
+struct PageState: Equatable {
+    var user = ""
+    /// Ein Chat ist offen.
+    var chat = false
+    /// Die Seite hat oben links eigene Knöpfe.
+    var covered = false
+    var dark: Bool?
+}
+
 /// Ein TikTok-Webview mit Sperre für alle Feeds.
 @MainActor
 final class Browser: NSObject, ObservableObject, Identifiable {
@@ -20,8 +30,9 @@ final class Browser: NSObject, ObservableObject, Identifiable {
     let webView: WKWebView
     var onUser: ((String) -> Void)?
 
+    @Published private(set) var page = PageState()
     @Published private(set) var canGoBack = false
-    @Published private(set) var isLoading = false
+    @Published private(set) var hasContent = false
     @Published private(set) var errorMessage: String?
     @Published var popup: Browser?
     @Published private(set) var isClosed = false
@@ -35,9 +46,13 @@ final class Browser: NSObject, ObservableObject, Identifiable {
         configuration.mediaTypesRequiringUserActionForPlayback = []
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
 
-        let script = try! String(contentsOf: Bundle.main.url(forResource: "inject", withExtension: "js")!, encoding: .utf8)
+        func resource(_ name: String, _ type: String) -> String {
+            try! String(contentsOf: Bundle.main.url(forResource: name, withExtension: type)!, encoding: .utf8)
+        }
+        let css = String(decoding: try! JSONEncoder().encode(resource("chat", "css")), as: UTF8.self)
         configuration.userContentController.addUserScript(WKUserScript(
-            source: "window.__morbusTab = '\(tab.rawValue)';\n" + script,
+            source: "window.__morbusTab = '\(tab.rawValue)';\nwindow.__morbusChatCSS = \(css);\n"
+                + resource("inject", "js"),
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         self.init(configuration: configuration)
         configuration.userContentController.add(self, name: "morbus")
@@ -51,12 +66,12 @@ final class Browser: NSObject, ObservableObject, Identifiable {
         webView.allowsBackForwardNavigationGestures = true
         webView.navigationDelegate = self
         webView.uiDelegate = self
+        webView.scrollView.refreshControl = UIRefreshControl(frame: .zero, primaryAction: UIAction { [weak self] _ in
+            self?.reload()
+        })
         observations = [
             webView.observe(\.canGoBack) { [weak self] view, _ in
                 MainActor.assumeIsolated { self?.canGoBack = view.canGoBack }
-            },
-            webView.observe(\.isLoading) { [weak self] view, _ in
-                MainActor.assumeIsolated { self?.isLoading = view.isLoading }
             },
             // TikTok wechselt Seiten meist ohne echte Navigation. Das sieht nur diese Beobachtung.
             webView.observe(\.url) { [weak self] view, _ in
@@ -82,7 +97,11 @@ final class Browser: NSObject, ObservableObject, Identifiable {
 
     func reload() {
         errorMessage = nil
-        if webView.url == nil, let home { open(home) } else { webView.reload() }
+        if webView.url == nil { goHome() } else { webView.reload() }
+    }
+
+    func goHome() {
+        if let home { open(home) }
     }
 
     func pause() {
@@ -116,7 +135,17 @@ final class Browser: NSObject, ObservableObject, Identifiable {
         }
     }
 
+    private func pageChanged(to new: PageState) {
+        guard new != page else { return }
+        if new.user != page.user, !new.user.isEmpty { onUser?(new.user) }
+        page = new
+        // Im Chat gehört das Wischen vom Rand der Seite: Es schließt den Chat.
+        webView.allowsBackForwardNavigationGestures = !new.chat
+        webView.scrollView.bounces = !new.covered
+    }
+
     private func show(_ error: Error) {
+        webView.scrollView.refreshControl?.endRefreshing()
         let error = error as NSError
         // Abgebrochene Ladevorgänge sind normal, auch die, die wir selbst sperren.
         let ignored = error.code == NSURLErrorCancelled || (error.domain == "WebKitErrorDomain" && error.code == 102)
@@ -149,6 +178,12 @@ extension Browser: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         errorMessage = nil
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        hasContent = true
+        webView.scrollView.refreshControl?.endRefreshing()
+        pageChanged(to: PageState(user: page.user, dark: page.dark))
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -185,10 +220,21 @@ extension Browser: WKUIDelegate {
     }
 }
 
+/// Der Nachrichtenkanal gehört dem ersten Webview. Neue Fenster teilen ihn sich,
+/// deshalb geht jede Meldung an den Browser, aus dessen Webview sie kommt.
 extension Browser: WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.securityOrigin.host.hasSuffix("tiktok.com"),
-              let name = message.body as? String, !name.isEmpty else { return }
-        onUser?(name)
+              let body = message.body as? [String: Any],
+              let target = browser(for: message.webView) else { return }
+        target.pageChanged(to: PageState(
+            user: body["user"] as? String ?? "",
+            chat: body["chat"] as? Bool ?? false,
+            covered: body["covered"] as? Bool ?? false,
+            dark: body["dark"] as? Bool))
+    }
+
+    private func browser(for view: WKWebView?) -> Browser? {
+        view === webView ? self : popup?.browser(for: view)
     }
 }
