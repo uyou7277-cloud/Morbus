@@ -100,6 +100,11 @@ struct SearchScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            Text("Suche")
+                .font(.system(size: 32, weight: .bold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("Personen suchen oder @nutzername", text: $query)
@@ -107,18 +112,30 @@ struct SearchScreen: View {
                     .autocorrectionDisabled()
                     .submitLabel(.search)
                     .onSubmit(submit)
+                if !query.isEmpty {
+                    Button { query = "" } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    }
+                    .accessibilityLabel("Eingabe löschen")
+                }
             }
-            .padding(10)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
-            .padding([.horizontal, .top], 12)
-            .padding(.bottom, 4)
+            .font(.system(size: 17))
+            .padding(.horizontal, 14)
+            .frame(height: 42)
+            .background(Color(.secondarySystemBackground), in: Capsule())
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
 
             if hasSearched {
                 BrowserScreen(browser: browser)
             } else {
                 Spacer()
+                Text("Finde Personen über ihren Namen")
+                    .font(.headline)
                 Text("Mit @ am Anfang öffnet sich das Profil direkt.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(.secondary)
+                    .padding(.top, 4)
                 Spacer()
             }
         }

@@ -49,9 +49,10 @@ final class Browser: NSObject, ObservableObject, Identifiable {
         func resource(_ name: String, _ type: String) -> String {
             try! String(contentsOf: Bundle.main.url(forResource: name, withExtension: type)!, encoding: .utf8)
         }
-        let css = String(decoding: try! JSONEncoder().encode(resource("chat", "css")), as: UTF8.self)
+        let css = String(decoding: try! JSONEncoder().encode(
+            ["theme", "chat", "pages"].map { resource($0, "css") }.joined(separator: "\n")), as: UTF8.self)
         configuration.userContentController.addUserScript(WKUserScript(
-            source: "window.__morbusTab = '\(tab.rawValue)';\nwindow.__morbusChatCSS = \(css);\n"
+            source: "window.__morbusTab = '\(tab.rawValue)';\nwindow.__morbusCSS = \(css);\n"
                 + resource("inject", "js"),
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         self.init(configuration: configuration)

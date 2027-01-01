@@ -1,0 +1,230 @@
+/* ---------- Aktivität ---------- */
+/* Der Schließen-Knopf ergibt in einem eigenen Tab keinen Sinn. */
+html.mb-activity [data-mb-panel] > div:not(:has([data-e2e="inbox-notifications"])) { display: none !important; }
+html.mb-activity [data-mb-panel], html.mb-activity [data-mb-panel] > div { padding: 0 !important; }
+html.mb-activity [data-e2e="inbox-notifications"] { height: 100% !important; padding: 0 !important;
+  margin: 0 !important; gap: 0 !important; }
+html.mb-activity [data-mb-panel] > div, html.mb-activity [data-mb-panel] { overflow: hidden !important; }
+html.mb-activity [data-e2e="inbox-notifications"] > div:first-child { flex: none; padding: 12px 0 0 !important;
+  margin: 0 !important; }
+html.mb-activity [data-mb-panel] h2 { padding: 0 16px !important; }
+
+html.mb-activity [data-e2e="inbox-bar"] { display: flex !important; flex-wrap: nowrap !important; gap: 8px !important;
+  margin: 0 !important; padding: 10px 16px 12px !important; overflow-x: auto; scrollbar-width: none; }
+html.mb-activity [data-e2e="inbox-bar"]::-webkit-scrollbar { display: none; }
+html.mb-activity [data-e2e="inbox-bar"] button { flex: none; height: 34px !important; margin: 0 !important;
+  padding: 0 14px !important; border: 0 !important; border-radius: 17px !important; font-size: 15px !important;
+  font-weight: 600 !important; color: var(--mb-text) !important; background: var(--mb-surface) !important; }
+html.mb-activity [data-e2e="inbox-bar"] button[aria-selected="true"] { color: #fff !important;
+  background: var(--mb-accent) !important; }
+
+html.mb-activity [data-e2e="inbox-list"] { margin: 0 !important; padding: 0 0 24px !important; outline: none; }
+html.mb-activity [data-e2e="inbox-list"] > p { padding: 12px 16px 4px !important; margin: 0 !important;
+  font-size: 20px !important; line-height: 26px !important; font-weight: 700 !important; color: var(--mb-text) !important; }
+html.mb-activity [data-e2e="inbox-list"] :is(ul, li) { margin: 0 !important; }
+
+html.mb-activity [data-e2e="inbox-list-item"] { position: relative; display: flex !important; align-items: center !important;
+  width: 100% !important; min-height: 72px !important; height: auto !important; margin: 0 !important; gap: 12px !important;
+  padding: 10px 16px !important; box-sizing: border-box; border-radius: 0 !important; background: none !important; }
+html.mb-activity [data-e2e="inbox-list-item"]::after { content: ""; position: absolute; left: 80px; right: 0; bottom: 0;
+  border-bottom: .5px solid var(--mb-line); }
+html.mb-activity [data-e2e="inbox-list-item"]:active { background: var(--mb-surface) !important; }
+/* Bild links und Vorschaubild rechts behalten ihre Größe, der Text bekommt den Rest. */
+html.mb-activity [data-e2e="inbox-list-item"] > * { flex: none !important; margin: 0 !important; }
+html.mb-activity [data-e2e="inbox-list-item"] > div:has([data-e2e="inbox-title"]) { flex: 1 1 0 !important;
+  min-width: 0 !important; width: auto !important; max-width: none !important; padding: 0 !important; }
+html.mb-activity [data-e2e="inbox-list-item"] > span, html.mb-activity [data-e2e="inbox-list-item"] > a:first-child > span {
+  display: block; flex: none !important; width: 52px !important; height: 52px !important; }
+html.mb-activity [data-e2e="inbox-avatar-multiple"] { width: 52px !important; height: 52px !important; }
+html.mb-activity [data-e2e="inbox-title"] { display: block !important; max-width: none !important; margin: 0 !important;
+  font-size: 16px !important; line-height: 21px !important; font-weight: 600 !important; color: var(--mb-text) !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mb-activity [data-e2e="inbox-title"] a { font-weight: 600 !important; color: inherit !important; }
+html.mb-activity [data-e2e="inbox-title"] ~ p { margin: 1px 0 0 !important; font-size: 15px !important;
+  line-height: 20px !important; color: var(--mb-muted) !important; }
+html.mb-activity [data-e2e="inbox-title"] ~ p * { font-size: inherit !important; color: inherit !important; }
+/* Neue Follower: Text darf umbrechen statt nach wenigen Zeichen abzubrechen */
+html.mb-activity [data-e2e="inbox-title"] ~ p > span[style], html.mb-activity [data-e2e="inbox-title"] ~ p > span[style] > span {
+  display: inline !important; white-space: normal !important; }
+html.mb-activity [data-e2e="inbox-title"] ~ p { -webkit-line-clamp: 2 !important; }
+html.mb-activity [data-e2e="inbox-list-item"] [style*="background-image"] { width: 44px !important;
+  height: 56px !important; margin: 0 !important; border-radius: 10px !important; background-size: cover !important;
+  background-position: center !important; background-color: var(--mb-surface) !important; }
+html.mb-activity [data-e2e="inbox-list"] button { height: 34px !important; min-width: 0 !important; margin: 0 !important;
+  padding: 0 14px !important; border: 0 !important; border-radius: 17px !important; font-size: 15px !important;
+  font-weight: 600 !important; color: var(--mb-text) !important; background: var(--mb-surface) !important; }
+html.mb-activity [data-e2e="inbox-list"] :is([data-e2e="follow-back"], [data-e2e="inbox-request-accept"]) {
+  color: #fff !important; background: var(--mb-accent) !important; }
+/* Annehmen und Ablehnen nebeneinander */
+html.mb-activity div:has(> [data-e2e="inbox-request-accept"]) { display: flex !important; gap: 8px; margin: 8px 0 0 !important; }
+
+html.mb-activity [data-e2e="inbox-follow-request"] { margin: 4px 16px 8px !important; padding: 0 12px 0 16px !important;
+  height: 52px; box-sizing: border-box; border-radius: 16px; background: var(--mb-surface) !important; }
+html.mb-activity [data-e2e="inbox-follow-request"] * { color: var(--mb-text) !important; font-size: 16px !important; }
+html.mb-activity [data-e2e="inbox-follow-request"] h4 { margin: 0; font-weight: 600 !important; }
+html.mb-activity [data-e2e="inbox-follow-request"] i { background: var(--mb-accent) !important; }
+html.mb-activity [data-e2e="inbox-second-back"] { margin: 0 0 4px !important; padding: 8px 12px; gap: 4px;
+  font-size: 16px !important; font-weight: 600 !important; color: var(--mb-accent) !important; }
+
+/* ---------- Suche ---------- */
+/* Videos, LIVE und Fotos sind gesperrt, also braucht es auch keine Reiter. */
+#search-tabs { display: none !important; }
+main:has(> #main-content-search_user), #main-content-search_user, #main-content-search_user > div { padding: 0 !important; margin: 0 !important; }
+[data-e2e="search-user-results"] { gap: 0 !important; padding: 0 !important; margin: 0 !important; }
+[data-e2e="search-user-results"] > a { position: relative; color: var(--mb-text) !important; }
+[data-e2e="search-user-results"] > a::after { content: ""; position: absolute; left: 80px; right: 0; bottom: 0;
+  border-bottom: .5px solid var(--mb-line); }
+[data-e2e="search-user-results"] > a:active { background: var(--mb-surface); }
+[data-e2e="search-user-results"] > a > div, [data-e2e="search-user-results"] > a > div > div { padding: 0 !important;
+  margin: 0 !important; border-radius: 0 !important; background: none !important; width: 100% !important; }
+[data-e2e="search-user-results"] > a > div > div { display: flex !important; align-items: center; gap: 12px;
+  justify-content: space-between; min-height: 76px; padding: 10px 16px !important; box-sizing: border-box; }
+[data-e2e="search-user-results"] > a > div > div > div:first-child { flex: 1 1 0; min-width: 0; gap: 12px !important;
+  align-items: center; }
+[data-e2e="search-user-results"] .user-avatar-container, [data-e2e="search-user-results"] .user-avatar-container * {
+  flex: none; width: 52px !important; height: 52px !important; }
+[data-e2e="search-user-results"] .user-avatar-container + div { flex: 1 1 0; min-width: 0; gap: 1px !important; }
+[data-e2e="search-user-results"] .user-avatar-container + div p { font-size: 14px !important; line-height: 19px !important;
+  color: var(--mb-muted) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-e2e="search-user-results"] .user-avatar-container + div > div:first-child p { font-size: 16px !important;
+  line-height: 21px !important; font-weight: 600 !important; color: var(--mb-text) !important; }
+/* Likes-Zahl weglassen, Follower genügen */
+[data-e2e="search-user-results"] .user-avatar-container + div > div:last-child > :not(:first-child) { display: none !important; }
+
+/* ---------- Profil ---------- */
+[data-e2e="user-page"], [data-e2e="user-page"] > div { padding: 0 !important; margin: 0 !important; }
+.user-profile-header { padding: 20px 0 8px !important; margin: 0 !important; gap: 12px !important; }
+.user-profile-header [data-e2e="user-avatar"], .user-profile-header [data-e2e="user-avatar-surface"] {
+  width: 96px !important; height: 96px !important; }
+.user-profile-header > div:has([data-e2e="user-title"]) { width: 100% !important; gap: 16px !important; }
+.user-profile-header > div:has([data-e2e="user-title"]) > div { width: 100% !important; margin: 0 !important;
+  box-sizing: border-box; }
+/* Name oben, @nutzername darunter */
+div:has(> [data-e2e="user-subtitle"]) { flex-wrap: wrap !important; justify-content: center !important;
+  max-width: none !important; row-gap: 2px !important; column-gap: 4px !important; }
+div:has(> [data-e2e="user-subtitle"]) > div:has([data-e2e="user-title"]) { flex: 0 0 100% !important;
+  display: flex; justify-content: center; }
+div:has(> [data-e2e="user-subtitle"]) > div:not(:has(h1)) { display: none !important; }
+[data-e2e="user-title"] { max-width: 88vw !important; font-size: 24px !important; line-height: 30px !important;
+  font-weight: 700 !important; color: var(--mb-text) !important; }
+[data-e2e="user-subtitle"] { font-size: 15px !important; line-height: 20px !important; font-weight: 400 !important;
+  color: var(--mb-muted) !important; }
+[data-e2e="user-subtitle"]::before { content: "@"; }
+/* Zahlen in drei Spalten */
+h3:has([data-e2e="followers-count"]) { display: flex !important; width: 100% !important; margin: 14px 0 0 !important;
+  padding: 0 16px !important; gap: 0 !important; box-sizing: border-box; }
+h3:has([data-e2e="followers-count"]) > div { flex: 1 1 0; display: flex !important; flex-direction: column;
+  align-items: center; margin: 0 !important; gap: 0 !important; }
+h3:has([data-e2e="followers-count"]) strong { font-size: 18px !important; line-height: 24px !important;
+  font-weight: 700 !important; color: var(--mb-text) !important; }
+h3:has([data-e2e="followers-count"]) span { margin: 0 !important; font-size: 13px !important; line-height: 18px !important;
+  font-weight: 400 !important; color: var(--mb-muted) !important; }
+/* Knöpfe über die ganze Breite */
+.user-profile-header div:has(> div > [data-e2e="share-btn"]) { display: flex !important; gap: 8px !important;
+  padding: 0 16px !important; }
+.user-profile-header [data-testid="tux-web-button-container"] { height: 38px !important; min-width: 38px !important;
+  border-radius: 19px !important; }
+.user-profile-header div:has(> div > [data-e2e="share-btn"]) > :has([data-e2e="follow-button"], [data-e2e="message-button"],
+  [data-e2e="edit-profile-entrance"]) { flex: 1 1 0 !important; }
+.user-profile-header a:has([data-e2e="message-button"]) > div { width: 100% !important; }
+.user-profile-header div:has(> [data-e2e="show-suggested-accounts"]) { display: none !important; }
+.user-profile-header [data-testid="tux-web-button"] * { font-size: 15px !important; }
+.user-profile-header div:has(> [data-e2e="user-bio"]) { padding: 0 24px !important; }
+[data-e2e="user-bio"] { font-size: 15px !important; line-height: 20px !important; color: var(--mb-text) !important; }
+
+/* Reiter nur als Symbole, gleich breit */
+div:has(> [data-e2e="videos-tab"]) { display: flex !important; width: 100vw !important; }
+div:has(> div > [data-e2e="videos-tab"]) { flex-wrap: wrap; justify-content: center !important; }
+div:has(> [data-e2e="videos-tab"]) > p { flex: 1 1 0 !important; min-width: 0 !important; height: 44px !important;
+  margin: 0 !important; padding: 0 !important; display: flex; align-items: center; justify-content: center;
+  border-bottom: .5px solid var(--mb-line); color: var(--mb-muted) !important; }
+div:has(> [data-e2e="videos-tab"]) > p[style*="none"] { display: none !important; }
+div:has(> [data-e2e="videos-tab"]) > p[aria-selected="true"] { color: var(--mb-text) !important;
+  box-shadow: inset 0 -2px var(--mb-text); }
+div:has(> [data-e2e="videos-tab"]) > p svg { width: 24px !important; height: 24px !important; margin: 0 !important; }
+div:has(> [data-e2e="videos-tab"]) > p span { position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); }
+div:has(> [data-e2e="videos-tab"]) > div { display: none !important; }
+
+div:has(> div > div > [data-e2e="videos-tab"]) > div:nth-child(n + 2) { padding: 0 16px !important; box-sizing: border-box; }
+
+/* "Playlist erstellen" und "Reihenfolge ändern" passen nur als Symbol neben die Überschrift. */
+div:has(> div > div > [data-e2e="videos-tab"]) p + div [data-testid="tux-web-button"] [data-testid="tux-web-text"] {
+  display: none !important; }
+
+/* Videos in drei Spalten ohne Rand */
+[data-e2e$="-item-list"][mode] { display: grid !important; grid-template-columns: repeat(3, 1fr) !important;
+  gap: 2px !important; width: 100vw !important; margin: 0 calc(50% - 50vw) !important; padding: 0 !important; }
+[data-e2e$="-item-list"][mode] > div, [data-e2e$="-item-list"][mode] > div > div { width: auto !important;
+  min-width: 0 !important; margin: 0 !important; padding: 0 !important; }
+[data-e2e$="-item-list"][mode] :is([data-e2e$="-item"], [data-e2e$="-item"] *) { border-radius: 0 !important; }
+[data-e2e="video-card-footer"] { padding: 0 6px 6px !important; }
+[data-e2e="video-views"] { font-size: 13px !important; font-weight: 600 !important; }
+
+/* ---------- Fenster: Follower-Liste, Profil bearbeiten ---------- */
+/* Als Blatt von unten über die ganze Breite. Auf der Webseite sind sie fest 560 bis 700 Pixel breit. */
+body :has([data-e2e="follow-info-popup"], [data-e2e="edit-profile-popup"]) { transform: none !important; }
+:is([data-e2e="follow-info-popup"], [data-e2e="edit-profile-popup"]) { position: fixed !important;
+  inset: 48px 0 0 0 !important; display: flex !important; flex-direction: column; width: 100vw !important;
+  min-width: 0 !important; max-width: none !important; height: auto !important; max-height: none !important;
+  margin: 0 !important; border-radius: 16px 16px 0 0 !important; overflow: hidden !important;
+  background: var(--mb-bg) !important; }
+:is([data-e2e="follow-info-popup"], [data-e2e="edit-profile-popup"]) > * { flex: none; width: 100% !important;
+  min-width: 0 !important; box-sizing: border-box; }
+:is([data-e2e="follow-info-popup"], [data-e2e="edit-profile-popup"]) > :first-child { padding: 16px !important; }
+:is([data-e2e="follow-info-popup"], [data-e2e="edit-profile-popup"]) h1 { font-size: 20px !important;
+  line-height: 26px !important; font-weight: 700 !important; text-align: left;
+  margin: 0 !important; padding: 0 !important; }
+
+[data-e2e="follow-info-popup"] > :first-child { display: flex !important; align-items: center; justify-content: space-between; }
+[data-e2e="follow-info-popup"] > :first-child > * { margin: 0 !important; outline: none !important; }
+[data-e2e="follow-info-popup"] > :nth-child(2) { overflow-x: auto; scrollbar-width: none; }
+[data-e2e="follow-info-popup"] > :nth-child(2) > div { flex: 1 0 auto !important; padding: 10px 12px !important;
+  white-space: nowrap; text-align: center; justify-content: center; }
+[data-e2e="follow-info-popup"] > :nth-child(2) > div, [data-e2e="follow-info-popup"] > :nth-child(2) > div > * {
+  font-size: 15px !important; }
+[data-e2e="follow-info-popup"] > :last-child { flex: 1 1 0 !important; min-height: 0; height: auto !important;
+  max-height: none !important; overflow-y: auto !important; }
+[data-e2e="follow-info-popup"] li > div { position: relative; padding: 10px 16px !important; }
+[data-e2e="follow-info-popup"] li > div::after { content: ""; position: absolute; left: 80px; right: 0; bottom: 0;
+  border-bottom: .5px solid var(--mb-line); }
+[data-e2e="follow-info-popup"] li > div > div { width: 100% !important; gap: 12px; }
+[data-e2e="follow-info-popup"] li a { flex: 1 1 0 !important; min-width: 0; }
+[data-e2e="follow-info-popup"] li a > span { flex: none; width: 52px !important; height: 52px !important; }
+[data-e2e="follow-info-popup"] li a > div { flex: 1 1 0; min-width: 0; }
+[data-e2e="follow-info-popup"] li a > div span { max-width: 100% !important; font-size: 16px !important;
+  line-height: 21px !important; font-weight: 600 !important; color: var(--mb-text) !important; }
+[data-e2e="follow-info-popup"] li a > div p { font-size: 14px !important; line-height: 19px !important;
+  color: var(--mb-muted) !important; }
+[data-e2e="follow-info-popup"] li button { min-width: 0 !important; height: 34px !important; padding: 0 14px !important;
+  border: 0 !important; border-radius: 17px !important; font-size: 15px !important; font-weight: 600 !important; }
+
+[data-e2e="edit-profile-popup"] > :nth-child(2) { flex: 1 1 0 !important; min-height: 0; height: auto !important;
+  max-height: none !important; padding: 0 16px 16px !important; overflow-y: auto !important; }
+[data-e2e="edit-profile-popup"] > :nth-child(2) > div { flex-direction: column; gap: 8px; width: auto !important; }
+[data-e2e="edit-profile-popup"] > :nth-child(2) > div > * { width: 100% !important; margin: 0 !important; }
+[data-e2e="edit-profile-popup"] :is(input[type="text"], input:not([type]), textarea, p) { width: 100% !important;
+  box-sizing: border-box; }
+[data-e2e="edit-profile-popup"] :is(input:not([type="file"]), textarea) { border-radius: 12px !important; }
+[data-e2e="edit-profile-popup"] > :last-child { position: static !important; display: flex !important; gap: 8px;
+  padding: 12px 16px !important; }
+[data-e2e="edit-profile-popup"] > :last-child button { flex: 1; height: 42px !important; margin: 0 !important;
+  border-radius: 21px !important; }
+
+/* ---------- Einstellungen ---------- */
+#app:has(#main-content-setting) { background: var(--mb-bg); }
+#app:has(#main-content-setting) #app-header { display: none !important; }
+#app:has(#main-content-setting) > div:has(#main-content-setting) { margin: 0 !important; padding: 0 !important; }
+/* Oben Platz für den Zurück-Knopf der App */
+#main-content-setting { inset: 0 !important; width: 100% !important; margin: 0 !important; padding: 52px 0 24px !important;
+  box-sizing: border-box; overflow: hidden auto !important; background: var(--mb-bg) !important; }
+#main-content-setting > div:last-child { width: 100% !important; min-width: 0 !important; padding: 0 !important;
+  margin: 0 !important; }
+#main-content-setting > div:last-child > div:last-child { flex: 1 1 0 !important; width: 100% !important; min-width: 0 !important;
+  margin: 0 !important; padding: 0 16px !important; box-sizing: border-box; box-shadow: none !important;
+  background: none !important; }
+#main-content-setting [id^="row-content"], #main-content-setting [id^="row-content"] > div,
+#main-content-setting [id^="row-content"] > div > div, #main-content-setting [id^="row-content"] > div > div > div:not(:has(> button)) {
+  width: 100% !important; max-width: 100% !important; min-width: 0 !important; margin-left: 0 !important;
+  margin-right: 0 !important; box-sizing: border-box; }
+#main-content-setting :is([data-e2e="allow-in-browser-option"], [data-e2e="allow-in-browser-desc"]) { padding-right: 60px; box-sizing: border-box; }

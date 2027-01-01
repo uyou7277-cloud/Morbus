@@ -131,6 +131,16 @@ final class BrowserTests: XCTestCase {
 
         _ = try await webView.evaluateJavaScript("document.getElementById('mb-back').click(); 0")
         try await waitForHeight { $0 == listHeight }
+
+        func findTabs(_ controller: UIViewController?) -> UITabBarController? {
+            controller as? UITabBarController ?? controller?.children.lazy.compactMap { findTabs($0) }.first
+        }
+        if let tabs = findTabs(window.rootViewController) {
+            tabs.selectedIndex = 2
+            try await Task.sleep(nanoseconds: 2_000_000_000)
+            screenshot("app-suche")
+            tabs.selectedIndex = 0
+        }
     }
 
     func testMessagesSwitchBetweenListAndChat() async throws {

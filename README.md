@@ -36,5 +36,5 @@ Für dich, Entdecken, Gefolgt, Freunde, LIVE, Shop, Hashtag- und Sound-Seiten si
 - `Morbus/RouteGuard.swift`: Positivliste der erlaubten Seiten und Sperre der Feed-Schnittstellen
 - `Morbus/Browser.swift`: Webview, das diese Regeln durchsetzt
 - `Morbus/Resources/inject.js`: passt TikToks Desktop-Seite an den iPhone-Bildschirm an
-- `Morbus/Resources/chat.css`: eigenes Design für Chatliste und Chat
+- `Morbus/Resources/theme.css`, `chat.css`, `pages.css`: eigenes Design (Grundlagen, Chats, übrige Tabs)
 - `project.yml`: daraus erzeugt [XcodeGen](https://github.com/yonaskolb/XcodeGen) das Xcode-Projekt

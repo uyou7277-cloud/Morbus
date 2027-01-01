@@ -1,5 +1,5 @@
 // Passt TikToks Desktop-Webseite an den iPhone-Bildschirm an und blendet alle Feeds aus.
-// `window.__morbusTab` und `window.__morbusChatCSS` (chat.css) setzt Browser.swift vor diesem Skript.
+// `window.__morbusTab` und `window.__morbusCSS` (theme.css, chat.css, pages.css) setzt Browser.swift vor diesem Skript.
 //
 // TikToks CSS-Klassen ändern sich bei jedem Update, die data-e2e-Namen kaum.
 // Deshalb hängt hier alles an data-e2e und an der Verschachtelung.
@@ -77,7 +77,7 @@
     html.mb-player #mb-comments { display: block; position: fixed; top: 20px; left: 50%;
       transform: translateX(-50%); z-index: 3001; height: 40px; padding: 0 16px; border: 0;
       border-radius: 20px; background: #0009; color: #fff; }
-  ` + (window.__morbusChatCSS ?? '');
+  ` + (window.__morbusCSS ?? '');
 
   const has = (name) => document.documentElement.classList.contains(name);
   const setClass = (name, on) => {

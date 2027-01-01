@@ -1,0 +1,27 @@
+/* Farben, Schrift und Bausteine für alle Tabs.
+   TikToks Klassen wechseln bei jedem Update, deshalb hängt alles an data-e2e und der Verschachtelung. */
+
+html {
+  --mb-bg: #fff; --mb-surface: #f0f0f3; --mb-raised: #fff; --mb-text: #000; --mb-muted: #75757c;
+  --mb-line: #0000001a; --mb-accent: #e62650; --mb-shadow: 0 4px 20px #0003;
+}
+html:is([data-theme="dark"], [data-tux-color-scheme="dark"]) {
+  --mb-bg: #000; --mb-surface: #212124; --mb-raised: #2e2e33; --mb-text: #fff; --mb-muted: #98989f;
+  --mb-line: #ffffff1f; --mb-shadow: 0 4px 20px #000a;
+}
+body, body * { font-family: -apple-system, system-ui, sans-serif !important; letter-spacing: normal !important;
+  -webkit-tap-highlight-color: transparent; }
+/* Hinweise, die auf der Webseite beim Überfahren mit der Maus erscheinen */
+[role="tooltip"] { display: none !important; }
+/* Einblendungen zu neuen Aktivitäten: erscheinen sonst in jedem Tab erneut, obwohl es dafür einen eigenen gibt */
+.inapp-notif__item { display: none !important; }
+
+/* Große Überschrift */
+[data-mb-panel] { background: var(--mb-bg) !important; }
+[data-mb-panel] h2 { margin: 0 !important; padding: 0 !important; font-size: 32px !important;
+  line-height: 40px !important; font-weight: 700 !important; color: var(--mb-text) !important; }
+
+/* Folgen, Zurückfolgen, Freunde */
+[data-testid="tux-web-button-container"]:has(> :is([data-e2e="follow-back"], [data-e2e="follow-button"])) {
+  flex: none; border-radius: 18px !important; }
+[data-testid="tux-web-button-container"][style*="ui-shape-primary"] { background-color: var(--mb-accent) !important; }
