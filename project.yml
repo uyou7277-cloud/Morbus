@@ -26,7 +26,6 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         UILaunchScreen: {}
-        UIUserInterfaceStyle: Light
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: Damit du in Chats ein Foto oder Video aufnehmen und senden kannst.
         NSMicrophoneUsageDescription: Damit Videos, die du in Chats aufnimmst, Ton haben.

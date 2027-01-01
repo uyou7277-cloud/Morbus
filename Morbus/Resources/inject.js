@@ -12,7 +12,7 @@
   const LIST = e2e('dm-new-conversation-list');
   const CHAT = e2e('dm-new-chatbox');
   const ITEM = e2e('dm-new-conversation-item');
-  const SIDE_NAV = '#app > div > div:not([id^="main-content"]):has([data-e2e^="nav-"])';
+  const SIDE_NAV = '#app > div > div:not([id^="main-content"]):has([data-e2e^="nav-"], [data-e2e^="side-nav-"])';
   const VIDEO_PAGE = '#main-content-video_detail';
 
   const css = `
@@ -40,7 +40,7 @@
       padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; }
     #one-column-item-0 ${e2e('feed-video')} + section { position: absolute !important; right: 8px !important;
       bottom: 110px !important; z-index: 2; margin: 0 !important; padding: 8px 4px !important;
-      background: #ffffffd9; border-radius: 24px; }
+      background: var(--ui-page-flat-1, #fff); border-radius: 24px; }
     ${e2e('anchoring-player-column')} { padding: 0 !important; }
     #column-list-container { left: 0 !important; }
 
@@ -61,7 +61,7 @@
     html.mb-dm.mb-chat [data-mb-panel] { display: none !important; }
     #mb-back, #mb-comments { display: none; font: 600 17px -apple-system, sans-serif; cursor: pointer; }
     html.mb-dm.mb-chat #mb-back { display: flex; position: fixed; top: 0; left: 0; right: 0; height: 44px;
-      z-index: 3; align-items: center; background: #fff; border: 0; border-bottom: 1px solid #0002;
+      z-index: 3; align-items: center; background: var(--ui-page-flat-1, #fff); border: 0; border-bottom: 1px solid #8884;
       padding: 0 16px; color: #fe2c55; }
 
     /* Aktivität: der Rest der Seite ist nur Träger für das Panel */
@@ -71,7 +71,7 @@
     [data-mb-player] { flex: 0 0 100% !important; width: 100% !important; max-width: none !important;
       grid-column: 1 / -1 !important; grid-row: 1 !important; isolation: isolate; }
     [data-mb-side] { position: fixed !important; inset: 35% 0 0 0 !important; width: 100% !important;
-      max-width: none !important; height: 65% !important; z-index: 3002 !important; background: #fff;
+      max-width: none !important; height: 65% !important; z-index: 3002 !important; background: var(--ui-page-flat-1, #fff);
       border-radius: 14px 14px 0 0 !important; overflow: hidden auto !important; }
     [data-mb-side] > * { max-width: 100% !important; }
     html:not(.mb-comments) [data-mb-side] { display: none !important; }
